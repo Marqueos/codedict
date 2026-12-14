@@ -69,6 +69,18 @@ def test_incremental(project):
     assert s["changed"] == 1
 
 
+def test_failed_file_is_retried(project, monkeypatch):
+    root, _ = project
+    import codedict.indexer as ix
+    f = root / "src/billing/repo.py"
+    f.write_text(f.read_text() + "\n# touch\n")
+    with monkeypatch.context() as m:
+        m.setattr(ix.TreeSitterExtractor, "extract", lambda *a: 1 / 0)
+        assert index_project(root, verbose=False)["errors"] >= 1
+    s = index_project(root, verbose=False)
+    assert s["errors"] == 0 and s["parsed"] >= 1
+
+
 def test_class_graph_helpers_every_language():
     import re
     from codedict.config import load_languages

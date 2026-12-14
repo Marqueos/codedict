@@ -71,7 +71,7 @@ def index_project(root: Path, rebuild: bool = False, verbose: bool = True) -> di
             if verbose:
                 print(f"  ! {rel}: {e}")
             con.execute("INSERT INTO files(path, lang, sha256, lines, meta) VALUES (?,?,?,?,?)",
-                        (rel, cfg.name, digest, data.count(b"\n") + 1, json.dumps({"error": str(e)})))
+                        (rel, cfg.name, "", data.count(b"\n") + 1, json.dumps({"error": str(e)})))  # no digest: retry next run
             continue
         parsed += 1
         _store(con, rel, digest, res)

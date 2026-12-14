@@ -111,9 +111,10 @@ def parse_routes(decorators: list[str]) -> tuple[list[tuple[str, str]], list[str
 # ---------------------------------------------------------------- tree-sitter
 class TreeSitterExtractor:
     def __init__(self, cfg: LangConfig):
-        from tree_sitter_language_pack import get_parser
+        from tree_sitter import Parser
+        from tree_sitter_language_pack import get_language
         self.cfg = cfg
-        self.parser = get_parser(cfg.grammar)
+        self.parser = Parser(get_language(cfg.grammar))  # get_parser is gone in pack 2.x; get_language works on 0.x and 2.x
 
     def extract(self, rel: str, src: bytes) -> FileResult:
         self.src = src

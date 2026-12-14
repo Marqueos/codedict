@@ -9,7 +9,7 @@ description = "Deterministic code dictionary for LLMs and developers (tree-sitte
 requires-python = ">=3.11"
 license = "MIT"
 readme = "README.md"
-dependencies = ["tree-sitter>=0.23", "tree-sitter-language-pack>=0.7"]
+dependencies = ["tree-sitter>=0.23", "tree-sitter-language-pack>=0.7,<3"]
 
 [project.urls]
 Homepage = "https://github.com/Marqueos/codedict"
