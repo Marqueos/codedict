@@ -50,7 +50,8 @@ def permissions(cmd: str) -> list[str]:
 
 def _git_top(cwd: str) -> Path | None:
     try:
-        out = subprocess.run(["git", "-C", cwd, "rev-parse", "--show-toplevel"], capture_output=True, text=True, timeout=10)
+        out = subprocess.run(["git", "-C", cwd, "rev-parse", "--show-toplevel"], capture_output=True, text=True, timeout=10,
+                             creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
     except (OSError, subprocess.SubprocessError):
         return None
     return Path(out.stdout.strip()) if out.returncode == 0 and out.stdout.strip() else None
@@ -66,7 +67,9 @@ def _index_root(cwd: str) -> Path | None:
 
 def _index_in_background(root: Path):
     # ponytail: two sessions saving at once may race on SQLite; the next run catches up
-    flags = (subprocess.DETACHED_PROCESS | subprocess.CREATE_NEW_PROCESS_GROUP) if sys.platform == "win32" else 0
+    # CREATE_NO_WINDOW (not DETACHED_PROCESS): the indexer gets a hidden console that its git
+    # children inherit; a console-less parent makes Windows pop a visible window for each git call.
+    flags = (subprocess.CREATE_NO_WINDOW | subprocess.CREATE_NEW_PROCESS_GROUP) if sys.platform == "win32" else 0
     subprocess.Popen([sys.executable, "-m", "codedict", "index", str(root)], cwd=root, stdin=subprocess.DEVNULL,
                      stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, creationflags=flags,
                      start_new_session=sys.platform != "win32")
